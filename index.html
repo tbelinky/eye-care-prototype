@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Associate productivity platform — interactive prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #F5F5F2;
+    color: #1A1A1A;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: #1A1A1A;
+    color: white;
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333;
+  }
+  .brand { font-weight: 600; font-size: 15px; }
+  .brand-note { opacity: 0.6; font-size: 12px; margin-left: 10px; font-weight: 400;}
+
+  /* Role switcher */
+  .role-switcher {
+    background: white;
+    padding: 12px 24px;
+    border-bottom: 1px solid #E5E5E0;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .role-label { font-size: 12px; color: #666; margin-right: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .role-btn {
+    padding: 8px 16px;
+    border: 1px solid #D5D5D0;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #555;
+    font-family: inherit;
+  }
+  .role-btn:hover { background: #F5F5F2; }
+  .role-btn.active {
+    background: #1A1A1A;
+    color: white;
+    border-color: #1A1A1A;
+  }
+
+  /* Main layout */
+  .main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  h1 { font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 20px 0 10px; }
+  h3 { font-size: 14px; font-weight: 600; color: #444; margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 20px; }
+
+  /* Cards */
+  .card {
+    background: white;
+    border: 1px solid #E5E5E0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F0F0ED;
+  }
+  .card-title { font-weight: 600; font-size: 15px; }
+  .card-meta { color: #888; font-size: 12px; }
+
+  /* Intake screen */
+  .intake-field {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #FAFAF8;
+    border: 1px solid #EEEEE8;
+    border-radius: 6px;
+  }
+  .intake-q { font-weight: 500; margin-bottom: 8px; font-size: 14px; }
+  .intake-a { color: #333; font-size: 14px; }
+  .intake-a.highlight { color: #995408; font-weight: 500; }
+  .flag-badge {
+    display: inline-block;
+    background: #FFF3D8;
+    color: #854F0B;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-left: 8px;
+  }
+
+  /* Transcript */
+  .transcript {
+    background: #FAFAF8;
+    border: 1px solid #EEEEE8;
+    padding: 18px;
+    border-radius: 6px;
+    line-height: 1.7;
+    font-size: 14px;
+    color: #333;
+    white-space: pre-wrap;
+  }
+  .transcript-line { margin-bottom: 10px; }
+  .speaker { font-weight: 600; color: #555; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+
+  /* Score elements */
+  .score-overall {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background: linear-gradient(to right, #FAFAF8, #FFFFFF);
+    border: 1px solid #EEEEE8;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  .score-big {
+    font-size: 48px;
+    font-weight: 600;
+    color: #1A9E75;
+    line-height: 1;
+  }
+  .score-context { flex: 1; }
+  .score-label { font-size: 13px; color: #666; margin-bottom: 4px; }
+  .score-headline { font-size: 16px; font-weight: 500; }
+
+  .element-row {
+    border: 1px solid #EEEEE8;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .element-head {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: #FAFAF8;
+  }
+  .element-head:hover { background: #F2F2EE; }
+  .element-score {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: white;
+    font-size: 14px;
+    margin-right: 14px;
+    flex-shrink: 0;
+  }
+  .score-2 { background: #1A9E75; }
+  .score-1 { background: #EF9F27; }
+  .score-0 { background: #D85A30; }
+  .element-name { flex: 1; font-weight: 500; }
+  .element-weight { color: #888; font-size: 12px; margin-right: 10px; }
+  .chevron { color: #888; font-size: 12px; transition: transform 0.15s; }
+  .element-row.open .chevron { transform: rotate(90deg); }
+  .element-body {
+    display: none;
+    padding: 14px 16px 16px 62px;
+    background: white;
+    border-top: 1px solid #EEEEE8;
+  }
+  .element-row.open .element-body { display: block; }
+  .evidence-label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .evidence-quote {
+    background: #FFF9E6;
+    border-left: 3px solid #EF9F27;
+    padding: 10px 12px;
+    font-style: italic;
+    color: #444;
+    margin-bottom: 10px;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+  }
+  .evidence-none {
+    background: #FFE8E0;
+    border-left: 3px solid #D85A30;
+    padding: 10px 12px;
+    color: #8a3d1f;
+    margin-bottom: 10px;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+  }
+  .why-text { color: #555; font-size: 13px; line-height: 1.6; }
+
+  /* Coaching view */
+  .coaching-section { margin-bottom: 24px; }
+  .coaching-heading {
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .coaching-box {
+    padding: 16px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .coaching-win {
+    background: #E6F5EC;
+    border-left: 3px solid #1A9E75;
+    color: #0F5A3C;
+  }
+  .coaching-miss {
+    background: #FFF3E5;
+    border-left: 3px solid #EF9F27;
+    color: #6B3A0A;
+  }
+  .coaching-rewrite {
+    background: #EEF2FB;
+    border-left: 3px solid #378ADD;
+    color: #0C447C;
+  }
+  .rewrite-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #185FA5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .rewrite-text { font-style: italic; line-height: 1.7; }
+
+  /* Dashboard */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: white;
+    border: 1px solid #E5E5E0;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .kpi-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600; }
+  .kpi-value { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+  .kpi-change { font-size: 12px; color: #1A9E75; }
+  .kpi-change.negative { color: #D85A30; }
+
+  .assoc-table {
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    border-collapse: collapse;
+    overflow: hidden;
+    border: 1px solid #E5E5E0;
+  }
+  .assoc-table th, .assoc-table td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid #F0F0ED;
+    font-size: 13px;
+  }
+  .assoc-table th {
+    background: #FAFAF8;
+    font-weight: 600;
+    color: #555;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .assoc-table tr:last-child td { border-bottom: none; }
+  .score-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pill-good { background: #E6F5EC; color: #0F5A3C; }
+  .pill-mid { background: #FFF3E5; color: #6B3A0A; }
+  .pill-low { background: #FFE8E0; color: #8a3d1f; }
+
+  .handoff-section {
+    background: white;
+    border: 1px solid #E5E5E0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .handoff-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #F0F0ED;
+    font-size: 13px;
+  }
+  .handoff-row:last-child { border-bottom: none; }
+  .handoff-patient { flex: 2; font-weight: 500; }
+  .handoff-rec { flex: 3; color: #555; }
+  .handoff-status { flex: 1; }
+  .status-closed { color: #1A9E75; font-weight: 500; }
+  .status-pending { color: #EF9F27; font-weight: 500; }
+  .status-declined { color: #D85A30; font-weight: 500; }
+  .status-leaked { color: #991F1F; font-weight: 500; }
+
+  /* Next button */
+  .actions {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #E5E5E0;
+    display: flex;
+    justify-content: space-between;
+  }
+  .btn {
+    padding: 10px 20px;
+    border: 1px solid #1A1A1A;
+    background: #1A1A1A;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+  }
+  .btn:hover { background: #333; }
+  .btn-secondary {
+    background: white;
+    color: #1A1A1A;
+  }
+  .btn-secondary:hover { background: #F5F5F2; }
+
+  /* Helper text */
+  .hint {
+    background: #FFF9E6;
+    border: 1px solid #FACF83;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #6B3A0A;
+    margin-bottom: 20px;
+  }
+  .hint-label { font-weight: 600; }
+
+  /* Progress indicator */
+  .progress-steps {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .progress-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #D5D5D0;
+  }
+  .progress-dot.active { background: #1A1A1A; width: 24px; border-radius: 4px; }
+
+  /* Two column */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <span class="brand">Associate productivity platform</span>
+    <span class="brand-note">Interactive prototype · canned data · v0.1</span>
+  </div>
+  <div style="font-size: 12px; opacity: 0.6;">Scenario: 42yo patient, routine exam, second pair opportunity</div>
+</div>
+
+<div class="role-switcher">
+  <span class="role-label">View as:</span>
+  <button class="role-btn active" onclick="showView('intake', this)">Patient intake</button>
+  <button class="role-btn" onclick="showView('transcript', this)">Exam transcript</button>
+  <button class="role-btn" onclick="showView('score', this)">AI scoring</button>
+  <button class="role-btn" onclick="showView('coaching', this)">Associate coaching</button>
+  <button class="role-btn" onclick="showView('dashboard', this)">Owner dashboard</button>
+</div>
+
+<div class="main">
+
+  <!-- VIEW 1: INTAKE -->
+  <div class="view active" id="intake">
+    <div class="progress-steps">
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <h1>Patient intake — iPad in waiting room</h1>
+    <div class="subtitle">Patient completes while waiting. Dynamic questions surface opportunity signals. All captured data flows into the scoring engine.</div>
+
+    <div class="hint">
+      <span class="hint-label">What's happening here:</span> The intake tool isn't just collecting chief complaint. It's surfacing the patient-specific signals (screen time, symptoms, lifestyle) that trigger specific rubrics. When the patient answers "6+ hours screen time" plus "end-of-day eye fatigue," rubric #1 (second pair) AND rubric #5 (dry eye) both become active.
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Sarah Mitchell · 42 years old · First visit in 18 months</div>
+        <div class="card-meta">Completed 9:14 AM</div>
+      </div>
+
+      <div class="intake-field">
+        <div class="intake-q">On an average day, how many hours do you spend on a computer or screen?</div>
+        <div class="intake-a highlight">6+ hours daily<span class="flag-badge">Trigger: Rubric #1 Second pair</span></div>
+      </div>
+
+      <div class="intake-field">
+        <div class="intake-q">Do you experience any of the following? (select all that apply)</div>
+        <div class="intake-a highlight">
+          ✓ End-of-day eye fatigue<br>
+          ✓ Headaches after long computer sessions<br>
+          ✓ Dry or gritty feeling in eyes
+          <span class="flag-badge">Trigger: Rubric #5 Dry eye</span>
+        </div>
+      </div>
+
+      <div class="intake-field">
+        <div class="intake-q">SPEED score (dry eye symptom questionnaire)</div>
+        <div class="intake-a highlight">Score: 11 out of 28 — moderate<span class="flag-badge">Dry eye workup indicated</span></div>
+      </div>
+
+      <div class="intake-field">
+        <div class="intake-q">What's your occupation?</div>
+        <div class="intake-a">Financial analyst — desk work, multiple monitors</div>
+      </div>
+
+      <div class="intake-field">
+        <div class="intake-q">Any outdoor or sport activities more than twice a week?</div>
+        <div class="intake-a">No, sedentary outside of work</div>
+      </div>
+
+      <div class="intake-field">
+        <div class="intake-q">Current glasses — how old?</div>
+        <div class="intake-a">About 2 years. Single pair, progressives.</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div></div>
+      <button class="btn" onclick="showView('transcript', document.querySelectorAll('.role-btn')[1])">Next: Exam transcript →</button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: TRANSCRIPT -->
+  <div class="view" id="transcript">
+    <div class="progress-steps">
+      <div class="progress-dot"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <h1>Exam transcript — Dr. Martinez, associate OD</h1>
+    <div class="subtitle">Captured post-exam. In v1, associate enters notes in a structured form. In v2, ambient audio transcribes automatically.</div>
+
+    <div class="hint">
+      <span class="hint-label">What's happening here:</span> This is the raw material the scoring engine reads. The AI looks for language matching each rubric's 0/1/2 anchors and quotes the evidence back in the scoring view. Notice what the associate did and didn't say.
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Encounter transcript</div>
+        <div class="card-meta">Duration: 22 min · Rubrics detected: #1 Second pair, #5 Dry eye</div>
+      </div>
+
+      <div class="transcript">
+<span class="speaker">Dr. Martinez</span>Okay Sarah, I've got your results. Your prescription has changed slightly, mostly in the near range. You're definitely in progressive territory now.
+
+<span class="speaker">Patient</span>Yeah, I figured. I've been holding things further away lately.
+
+<span class="speaker">Dr. Martinez</span>Right. So we'll update your progressives. I also want to recommend something else. Since you're on the computer more than two hours a day, most of our patients find that the smaller area of intermediate zone is very straining on their eyes. Today I'm prescribing for you both progressive lenses as well as the office workspace lenses.
+
+<span class="speaker">Patient</span>Hmm. Okay. What does that mean for cost?
+
+<span class="speaker">Dr. Martinez</span>The optician will go over options with you. Let's finish up the exam.
+
+<span class="speaker">Dr. Martinez</span>One more thing — I noticed from your intake that you're experiencing some dry eye symptoms. Your SPEED score was 11 which is moderate. You should mention that at your next visit.
+
+<span class="speaker">Patient</span>Is that something to worry about?
+
+<span class="speaker">Dr. Martinez</span>Not to worry about. Just something to keep an eye on. Okay, see Sarah at the front desk. Great seeing you.
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="showView('intake', document.querySelectorAll('.role-btn')[0])">← Back</button>
+      <button class="btn" onclick="showView('score', document.querySelectorAll('.role-btn')[2])">Next: AI scoring →</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: AI SCORING -->
+  <div class="view" id="score">
+    <div class="progress-steps">
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <h1>AI scoring — Rubric #1 Second pair recommendation</h1>
+    <div class="subtitle">Every score traces to specific language in the transcript. Click any element to see the evidence.</div>
+
+    <div class="hint">
+      <span class="hint-label">What's happening here:</span> The scoring engine reads the transcript, identifies which rubric applies, scores each of the seven shared elements against the 0/1/2 anchors Todd wrote, and quotes the evidence. This is the auditability that makes the tool trustworthy — every score has a reason.
+    </div>
+
+    <div class="score-overall">
+      <div class="score-big">70</div>
+      <div class="score-context">
+        <div class="score-label">Second pair rubric — composite score</div>
+        <div class="score-headline">Strong clinical setup, weak commercial close</div>
+      </div>
+    </div>
+
+    <h2>Element breakdown</h2>
+
+    <div class="element-row" onclick="this.classList.toggle('open')">
+      <div class="element-head">
+        <div class="element-score score-2">2</div>
+        <div class="element-name">Patient-specific trigger identification</div>
+        <div class="element-weight">weight 20 · 20 pts</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="element-body">
+        <div class="evidence-label">Evidence from transcript</div>
+        <div class="evidence-quote">"Since you're on the computer more than two hours a day..."</div>
+        <div class="why-text">Scored 2 because the associate referenced a specific, quantified patient signal captured at intake. Exactly matches the "2" anchor in the rubric: specific, quantified reference the patient stated or that was captured at intake.</div>
+      </div>
+    </div>
+
+    <div class="element-row" onclick="this.classList.toggle('open')">
+      <div class="element-head">
+        <div class="element-score score-2">2</div>
+        <div class="element-name">Clinical justification</div>
+        <div class="element-weight">weight 20 · 20 pts</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="element-body">
+        <div class="evidence-label">Evidence from transcript</div>
+        <div class="evidence-quote">"The smaller area of intermediate zone is very straining on their eyes."</div>
+        <div class="why-text">Scored 2 because the associate explained the clinical mechanism in plain language the patient can understand. Matches the "2" anchor: clear mechanism in lay terms.</div>
+      </div>
+    </div>
+
+    <div class="element-row" onclick="this.classList.toggle('open')">
+      <div class="element-head">
+        <div class="element-score score-2">2</div>
+        <div class="element-name">Social proof or normalization</div>
+        <div class="element-weight">weight 10 · 10 pts</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="element-body">
+        <div class="evidence-label">Evidence from transcript</div>
+        <div class="evidence-quote">"Most of our patients find that the smaller area of intermediate zone..."</div>
+        <div class="why-text">Scored 2 because the associate explicitly normalized using specific peer framing. Matches the "2" anchor: specific peer framing tied to the same patient context.</div>
+      </div>
+    </div>
+
+    <div class="element-row" onclick="this.classList.toggle('open')">
+      <div class="element-head">
+        <div class="element-score score-1">1</div>
+        <div class="element-name">Specific product recommendation</div>
+        <div class="element-weight">weight 15 · 7.5 pts</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="element-body">
+        <div class="evidence-label">Evidence from transcript</div>
+        <div class="evidence-quote">"Office workspace lenses."</div>
+        <div class="why-text">Scored 1 because the associate named the category but not a specific lens design or brand. Matches the "1" anchor: category named but no specifics. A "2" would have named a specific product from the practice's lens matrix.</div>
+      </div>
+    </div>
+
+    <div class="element-row" onclick="this.classList.toggle('open')">
+      <div class="element-head">
+        <div class="element-score score-1">1</div>
+        <div class="element-name">Handoff to optical</div>
+        <div class="element-weight">weight 15 · 7.5 pts</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="element-body">
+        <div class="evidence-label">Evidence from transcript</div>
+        <div class="evidence-quote">"The optician will go over options with you."</div>
+        <div class="why-text">Scored 1 because the handoff was verbal only, with no structure. Matches the "1" anchor. A "2" would have named the specific optician, framed what the patient would discuss, and set expectation on pricing or insurance coverage.</div>
+      </div>
+    </div>
+
+    <div class="element-row" onclick="this.classList.toggle('open')">
+      <div class="element-head">
+        <div class="element-score score-0">0</div>
+        <div class="element-name">Objection pre-emption</div>
+        <div class="element-weight">weight 10 · 0 pts</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="element-body">
+        <div class="evidence-label">Evidence from transcript</div>
+        <div class="evidence-none">No objection pre-emption language detected. Patient raised cost concern ("What does that mean for cost?") and associate deflected to optician rather than addressing.</div>
+        <div class="why-text">Scored 0 because the associate did not anticipate any objection. Common objections for this recommendation include cost, redundancy, and "my glasses work fine." A "2" would have proactively addressed cost before the patient raised it.</div>
+      </div>
+    </div>
+
+    <div class="element-row" onclick="this.classList.toggle('open')">
+      <div class="element-head">
+        <div class="element-score score-2">2</div>
+        <div class="element-name">Prescribing language</div>
+        <div class="element-weight">weight 10 · 10 pts</div>
+        <div class="chevron">▶</div>
+      </div>
+      <div class="element-body">
+        <div class="evidence-label">Evidence from transcript</div>
+        <div class="evidence-quote">"Today I'm prescribing for you both progressive lenses as well as the office workspace lenses."</div>
+        <div class="why-text">Scored 2 because the associate used explicit prescribing language. Matches the "2" anchor. Strong framing that positions the second pair as a clinical decision, not an optional add-on.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px; background: #FFF3E5; border-color: #EF9F27;">
+      <div class="card-title" style="color: #6B3A0A;">⚠ Second rubric triggered but not scored: Dry eye workup conversion (Rubric #5)</div>
+      <div style="margin-top: 8px; color: #6B3A0A; font-size: 13px; line-height: 1.6;">
+        Patient triggered dry eye rubric at intake (SPEED 11, symptoms present, screen time). Associate flagged the finding but did not convert to a workup. Separate score for dry eye rubric: <strong>25/100</strong>. This is the single biggest revenue leak of the encounter — flagged but not scheduled.
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="showView('transcript', document.querySelectorAll('.role-btn')[1])">← Back</button>
+      <button class="btn" onclick="showView('coaching', document.querySelectorAll('.role-btn')[3])">Next: Associate coaching →</button>
+    </div>
+  </div>
+
+  <!-- VIEW 4: COACHING -->
+  <div class="view" id="coaching">
+    <div class="progress-steps">
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <h1>Associate coaching — Dr. Martinez</h1>
+    <div class="subtitle">Generated immediately after exam ends. Associate sees this between patients.</div>
+
+    <div class="hint">
+      <span class="hint-label">What's happening here:</span> Scoring alone is a report card. Coaching is a report card plus the specific language the associate should have used. This is where the tool turns from surveillance into a bonus-multiplier. The associate sees what they missed AND how to fix it before the next patient.
+    </div>
+
+    <div class="score-overall">
+      <div class="score-big" style="color: #1A9E75;">70</div>
+      <div class="score-context">
+        <div class="score-label">Second pair rubric — this encounter</div>
+        <div class="score-headline">Strong clinical setup. Commercial close needs work.</div>
+        <div style="margin-top: 6px; font-size: 13px; color: #666;">Your 30-day average: 68 · Practice average: 62</div>
+      </div>
+    </div>
+
+    <div class="coaching-section">
+      <div class="coaching-heading">✓ What you did well</div>
+      <div class="coaching-box coaching-win">
+        Your clinical setup was excellent — you hit patient-specific trigger, clinical justification, social proof, and prescribing language at the top tier. Trigger plus justification is 40 points on this rubric and you earned all 40. That's how an owner-operator would open this conversation.
+      </div>
+    </div>
+
+    <div class="coaching-section">
+      <div class="coaching-heading">△ Where you left revenue on the table</div>
+      <div class="coaching-box coaching-miss">
+        <strong>Objection pre-emption (0 / 10 pts).</strong> When the patient asked "what does that mean for cost?", you deflected to the optician. The question was a buying signal — the patient was already mentally accepting the clinical reason and was ready to evaluate the investment. Not addressing it at that moment almost certainly cost the conversion. Patients who raise cost questions and get deflected usually decline at checkout.
+      </div>
+      <div class="coaching-box coaching-miss">
+        <strong>Handoff to optical (7.5 / 15 pts).</strong> "The optician will go over options" is the lowest-credit version of a handoff. You lost 7.5 points by not naming the optician, framing the pricing conversation, or walking the patient over.
+      </div>
+      <div class="coaching-box coaching-miss">
+        <strong>Specific product (7.5 / 15 pts).</strong> "Office workspace lenses" is a category, not a product. When the optician sees "office workspace lenses" in the handoff, they may default to the cheapest option. Naming a specific product from the practice matrix locks in the recommendation.
+      </div>
+    </div>
+
+    <div class="coaching-section">
+      <div class="coaching-heading">✎ Here's how an owner-grade version of this recommendation sounds</div>
+      <div class="coaching-box coaching-rewrite">
+        <div class="rewrite-label">Suggested rewrite — same clinical content, stronger close</div>
+        <div class="rewrite-text">
+          "Since you're on the computer more than two hours a day, the intermediate zone on progressives gets really strained — that's the exact feeling you described at the end of the day. Today I'm prescribing two pairs: your primary progressives, and a dedicated office lens specifically designed for screen distance. We carry the [specific product] for this, which is what most of our patients in your situation end up in.<br><br>
+          I know a second pair is an additional investment. Most patients find the daily eye strain relief alone justifies it within a few weeks. Your insurance typically covers one pair fully and gives you a discount on the second. Let me walk you over to Sarah — she'll run your specific plan and show you the exact numbers. If cost is a concern, she can also go over our payment plan. Your eyes are going to thank you."
+        </div>
+      </div>
+    </div>
+
+    <div class="coaching-section">
+      <div class="coaching-heading">⚠ Critical miss on this encounter — dry eye</div>
+      <div class="coaching-box coaching-miss">
+        <strong>Patient triggered the dry eye rubric at intake (SPEED 11, symptoms present).</strong> You noted it but didn't convert. "Keep an eye on that" is not a conversion — it's a deflection. This was your highest-margin opportunity of the visit. A dry eye workup converts to an average $1,800 treatment course in your practice. Consider the rewrite below for the next similar patient.
+      </div>
+      <div class="coaching-box coaching-rewrite">
+        <div class="rewrite-label">Suggested dry eye conversion language</div>
+        <div class="rewrite-text">
+          "Sarah, I also want to address something. Your intake showed you're having end-of-day eye fatigue, dry sensations, and headaches. Your SPEED score is 11, which is in the moderate range. This isn't something to just monitor — it's a specific condition called evaporative dry eye, and it has real treatment options that work. I'd like to schedule you for a dedicated dry eye evaluation. It's a different visit, about 30 minutes, where we do meibography and tear osmolarity testing. Most patients with your symptom profile respond well to treatment. Can we get you on the schedule before you leave?"
+        </div>
+      </div>
+    </div>
+
+    <div class="coaching-section">
+      <div class="coaching-heading">🎯 Practice drill available</div>
+      <div class="coaching-box" style="background: #FAFAF8; border: 1px solid #E5E5E0;">
+        Run a 5-minute objection drill on "What does that mean for cost?" — the AI plays the patient, you practice the response, and you see your score before the next encounter. <button class="btn" style="margin-top: 10px;">Start drill</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="showView('score', document.querySelectorAll('.role-btn')[2])">← Back</button>
+      <button class="btn" onclick="showView('dashboard', document.querySelectorAll('.role-btn')[4])">Next: Owner dashboard →</button>
+    </div>
+  </div>
+
+  <!-- VIEW 5: OWNER DASHBOARD -->
+  <div class="view" id="dashboard">
+    <div class="progress-steps">
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot active"></div>
+    </div>
+    <h1>Owner dashboard — Practice performance</h1>
+    <div class="subtitle">Week of April 13, 2026 · Maplewood Vision Care · 3 associates</div>
+
+    <div class="hint">
+      <span class="hint-label">What's happening here:</span> The owner sees revenue-leakage patterns at the associate level. This is what a consultant retainer delivers manually through quarterly on-site visits. The product delivers it continuously, per associate, per rubric, with the handoff chain visible.
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Practice avg score</div>
+        <div class="kpi-value">62</div>
+        <div class="kpi-change">↑ 4 pts vs prior week</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Recommendations made</div>
+        <div class="kpi-value">84</div>
+        <div class="kpi-change">↑ 12% vs prior week</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Conversion rate</div>
+        <div class="kpi-value">58%</div>
+        <div class="kpi-change negative">↓ 3 pts vs prior week</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Revenue attributable</div>
+        <div class="kpi-value">$47K</div>
+        <div class="kpi-change">↑ $8K vs prior week</div>
+      </div>
+    </div>
+
+    <h2>Associate performance by rubric</h2>
+    <table class="assoc-table">
+      <thead>
+        <tr>
+          <th>Associate</th>
+          <th>Overall</th>
+          <th>Second pair</th>
+          <th>Dry eye</th>
+          <th>Premium lens</th>
+          <th>Medical recap.</th>
+          <th>Biggest gap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Dr. Patel</strong></td>
+          <td><span class="score-pill pill-good">78</span></td>
+          <td>82</td>
+          <td>74</td>
+          <td>79</td>
+          <td>71</td>
+          <td>Medical recapture handoff</td>
+        </tr>
+        <tr>
+          <td><strong>Dr. Martinez</strong></td>
+          <td><span class="score-pill pill-mid">64</span></td>
+          <td>70</td>
+          <td>38</td>
+          <td>72</td>
+          <td>66</td>
+          <td>Dry eye conversion</td>
+        </tr>
+        <tr>
+          <td><strong>Dr. Chen</strong></td>
+          <td><span class="score-pill pill-mid">56</span></td>
+          <td>68</td>
+          <td>42</td>
+          <td>55</td>
+          <td>51</td>
+          <td>Objection pre-emption</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="two-col" style="margin-top: 20px;">
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 12px;">Revenue leakage this week</div>
+        <div style="font-size: 13px; line-height: 1.8;">
+          <div>Dry eye workups declined: <strong style="color: #D85A30;">$9,400</strong></div>
+          <div>Second pairs declined: <strong style="color: #D85A30;">$6,200</strong></div>
+          <div>Premium lens declined: <strong style="color: #D85A30;">$3,800</strong></div>
+          <div>Leaked handoffs (recommended, never presented): <strong style="color: #991F1F;">$4,100</strong></div>
+          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #F0F0ED;"><strong>Total recoverable: $23,500</strong></div>
+          <div style="font-size: 12px; color: #888; margin-top: 4px;">Of this, 68% is in the 30-day re-engagement queue for office manager.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 12px;">Biggest practice-wide gap</div>
+        <div style="font-size: 13px; line-height: 1.6;">
+          <strong>Dry eye conversion</strong> — practice avg score 51, well below industry benchmark. Associates are identifying symptomatic patients but not converting them to workups.
+          <div style="margin-top: 10px; padding: 10px; background: #FFF9E6; border-radius: 4px;">
+            <strong>Recommended action:</strong> Clinical case review on dry eye protocol this Friday. Focus on Dr. Martinez (38) and Dr. Chen (42). Estimated revenue impact if both move to 65: <strong>$7K/week recurring</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="handoff-section">
+      <div class="card-title" style="margin-bottom: 14px;">Handoff chain — live status</div>
+      <div class="handoff-row" style="font-weight: 600; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+        <div class="handoff-patient">Patient</div>
+        <div class="handoff-rec">Recommendation</div>
+        <div class="handoff-status">Status</div>
+      </div>
+      <div class="handoff-row">
+        <div class="handoff-patient">S. Mitchell (Dr. Martinez)</div>
+        <div class="handoff-rec">Second pair — office lens</div>
+        <div class="handoff-status status-pending">At optical</div>
+      </div>
+      <div class="handoff-row">
+        <div class="handoff-patient">S. Mitchell (Dr. Martinez)</div>
+        <div class="handoff-rec">Dry eye workup</div>
+        <div class="handoff-status status-leaked">Not scheduled</div>
+      </div>
+      <div class="handoff-row">
+        <div class="handoff-patient">R. Anderson (Dr. Patel)</div>
+        <div class="handoff-rec">Premium AR + photochromic</div>
+        <div class="handoff-status status-closed">Closed · $680</div>
+      </div>
+      <div class="handoff-row">
+        <div class="handoff-patient">M. Johnson (Dr. Chen)</div>
+        <div class="handoff-rec">Myopia management — child</div>
+        <div class="handoff-status status-pending">Consult scheduled</div>
+      </div>
+      <div class="handoff-row">
+        <div class="handoff-patient">K. Ramirez (Dr. Martinez)</div>
+        <div class="handoff-rec">Specialty CL — scleral</div>
+        <div class="handoff-status status-declined">Declined · in 30-day queue</div>
+      </div>
+      <div class="handoff-row">
+        <div class="handoff-patient">T. Williams (Dr. Patel)</div>
+        <div class="handoff-rec">Medical follow-up — glaucoma suspect</div>
+        <div class="handoff-status status-closed">Closed · booked</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="showView('coaching', document.querySelectorAll('.role-btn')[3])">← Back</button>
+      <button class="btn" onclick="showView('intake', document.querySelectorAll('.role-btn')[0])">Restart walkthrough</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showView(id, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+
+</body>
+</html>
